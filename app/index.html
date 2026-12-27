@@ -21,10 +21,10 @@ body{width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:sans-seri
 #tet{font-size:26px}
 #weather{left:90px;top:590px;width:860px;height:130px;padding:42px;font-size:36px}
 #label{left:90px;top:760px;font-size:28px;letter-spacing:3px}
-#apps{left:90px;top:815px;width:1740px;display:grid;grid-template-columns:repeat(6,1fr);grid-gap:24px}
-.app{height:150px;padding:52px 20px;text-align:center;font-size:34px}
-.app.on{border-color:#fff;background:rgba(255,255,255,.22);transform:scale(1.07)}
-#msg{left:90px;top:1010px;font-size:26px;color:#ffd9a0}
+#apps{left:90px;top:810px;width:1740px;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:20px}
+.app{height:100px;padding:28px 20px;text-align:center;font-size:34px}
+.app.on{border-color:#fff;background:rgba(255,255,255,.22);transform:scale(1.04)}
+#msg{left:90px;top:1040px;font-size:24px;color:#ffd9a0}
 </style>
 </head>
 <body>
@@ -41,11 +41,12 @@ body{width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:sans-seri
 <div class="abs box" id="weather">Đang tải thời tiết…</div>
 <div class="abs" id="label">ỨNG DỤNG</div>
 <div class="abs" id="apps"></div>
-<div class="abs" id="msg">Dùng phím ← → để chọn, OK để mở</div>
+<div class="abs" id="msg">Dùng phím mũi tên để chọn, OK để mở</div>
 <script>
 // ===== Chỉnh ở đây =====
-var CITY = {name:'TP. Hồ Chí Minh', lat:10.82, lon:106.63};
-var APPS = ['YouTube','Netflix','FPT Play','Trình duyệt','Spotify','Cài đặt'];
+var CITY = {name:'Nam Định', lat:20.43, lon:106.17};
+var APPS = [['youtube','YouTube'],['netflix','Netflix'],['fpt','FPT Play'],['tv','Truyền hình'],
+  ['tv360','TV360'],['browser','Trình duyệt'],['spotify','Spotify'],['settings','Cài đặt']];
 
 // ===== Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) =====
 var PI = Math.PI, INT = Math.floor;
@@ -102,15 +103,24 @@ function weather(){
   .catch(function(){$('weather').textContent='Không tải được thời tiết';});
 }
 var cur=0;
-APPS.forEach(function(name){var e=document.createElement('div');e.className='box app';e.textContent=name;$('apps').appendChild(e);});
+APPS.forEach(function(name){var e=document.createElement('div');e.className='box app';e.textContent=name[1];$('apps').appendChild(e);});
 function focusApp(i){cur=(i+APPS.length)%APPS.length;
   [].forEach.call($('apps').children,function(e,j){e.className='box app'+(j==cur?' on':'');});}
 document.addEventListener('keydown',function(e){
   if(e.keyCode==37)focusApp(cur-1);
   if(e.keyCode==39)focusApp(cur+1);
-  if(e.keyCode==13)$('msg').textContent='Bản demo: chưa gắn lệnh mở '+APPS[cur];
+  if(e.keyCode==38)focusApp(cur-4);
+  if(e.keyCode==40)focusApp(cur+4);
+  if(e.keyCode==13)openApp(APPS[cur]);
   if(e.keyCode==10009&&window.tizen)tizen.application.getCurrentApplication().exit();
 });
+function openApp(a){
+  $('msg').textContent='Đang mở '+a[1]+'…';
+  fetch('http://127.0.0.1:8101/launch/'+a[0])
+  .then(function(r){return r.json();})
+  .then(function(j){$('msg').textContent=j.ok?'':'Không mở được '+a[1]+' (tivi chưa cài hoặc không cho mở)';})
+  .catch(function(){$('msg').textContent='Dịch vụ mở app chưa chạy, hãy tắt TizenBrew rồi mở lại';});
+}
 function fit(){document.body.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')';}
 window.onresize=fit;fit();focusApp(0);tick();weather();
 setInterval(tick,1000);setInterval(weather,1800000);
