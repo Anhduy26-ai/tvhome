@@ -12,7 +12,7 @@ var APPS = {
   netflix: {name: /^netflix$/i, ids: ['3201907018807', '11101200001']},
   fpt:     {name: /fpt\s*play/i, ids: []},
   tv:      {name: null, ids: ['org.tizen.tv-viewer']},
-  mytv:    {name: /^my\s*tv/i, ids: []},
+  mytv:    {name: /my\s*tv/i, ids: []},
   tv360:   {name: /tv\s*360/i, ids: []},
   browser: {name: /^(internet|web ?browser|trình duyệt)$/i, ids: ['org.tizen.browser']},
   spotify: {name: /spotify/i, ids: ['3201606009684', 'rJeHak5zRg.Spotify']},
@@ -55,7 +55,11 @@ http.createServer(function (req, res) {
     return installed(function (list) {
       var ids = [];
       for (var i = 0; i < list.length; i++) if (app.name && app.name.test(list[i].name)) ids.push(list[i].id);
-      tryIds(ids.concat(app.ids), function (ok) { reply(res, 200, {ok: ok}); });
+      tryIds(ids.concat(app.ids), function (ok) {
+        var all = [];
+        if (!ok) for (var k = 0; k < list.length; k++) all.push(list[k].name + ' = ' + list[k].id);
+        reply(res, 200, {ok: ok, found: ids, apps: all});
+      });
     });
   }
   // Mở http://127.0.0.1:8101/apps để xem danh sách app đã cài

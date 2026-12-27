@@ -25,6 +25,7 @@ body{width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:sans-seri
 .app{height:100px;padding:28px 20px;text-align:center;font-size:34px}
 .app.on{border-color:#fff;background:rgba(255,255,255,.22);transform:scale(1.04)}
 #msg{left:90px;top:1040px;font-size:24px;color:#ffd9a0}
+#list{display:none;left:40px;top:40px;width:1840px;height:1000px;padding:30px;background:#111;font-size:19px;column-count:3;column-fill:auto;overflow:hidden;z-index:9;line-height:1.35;word-break:break-all}
 </style>
 </head>
 <body>
@@ -42,6 +43,7 @@ body{width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:sans-seri
 <div class="abs" id="label">ỨNG DỤNG</div>
 <div class="abs" id="apps"></div>
 <div class="abs" id="msg">Dùng phím mũi tên để chọn, OK để mở</div>
+<div class="abs box" id="list"></div>
 <script>
 // ===== Chỉnh ở đây =====
 var CITY = {name:'Nam Định', lat:20.43, lon:106.17};
@@ -107,6 +109,7 @@ APPS.forEach(function(name){var e=document.createElement('div');e.className='box
 function focusApp(i){cur=(i+APPS.length)%APPS.length;
   [].forEach.call($('apps').children,function(e,j){e.className='box app'+(j==cur?' on':'');});}
 document.addEventListener('keydown',function(e){
+  if($('list').style.display=='block'){if(e.keyCode==13)$('list').style.display='none';return;}
   if(e.keyCode==37)focusApp(cur-1);
   if(e.keyCode==39)focusApp(cur+1);
   if(e.keyCode==38)focusApp(cur-4);
@@ -118,7 +121,15 @@ function openApp(a){
   $('msg').textContent='Đang mở '+a[1]+'…';
   fetch('http://127.0.0.1:8101/launch/'+a[0])
   .then(function(r){return r.json();})
-  .then(function(j){$('msg').textContent=j.ok?'':'Không mở được '+a[1]+' (tivi chưa cài hoặc không cho mở)';})
+  .then(function(j){
+    if(j.ok){$('msg').textContent='';return;}
+    $('msg').textContent='Không mở được '+a[1];
+    var t=['Không mở được '+a[1]+'. Chụp màn hình này, rồi bấm OK để đóng.',
+      'Tìm thấy: '+(j.found.join(', ')||'không có')+' · Số app đọc được: '+j.apps.length,''].concat(j.apps.sort());
+    $('list').textContent='';
+    t.forEach(function(x){var e=document.createElement('div');e.textContent=x||'\u00a0';$('list').appendChild(e);});
+    $('list').style.display='block';
+  })
   .catch(function(){$('msg').textContent='Dịch vụ mở app chưa chạy, hãy tắt TizenBrew rồi mở lại';});
 }
 function fit(){document.body.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')';}
