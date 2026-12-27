@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>TV Home</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:sans-serif;transform-origin:0 0;
+ background:radial-gradient(circle at 76% 14%,#fff1c4 0,#f0d59a 80px,rgba(240,213,154,.15) 140px,transparent 300px),linear-gradient(160deg,#0d1030,#231638 55%,#4a1424)}
+.abs{position:absolute}.box{background:rgba(20,14,34,.65);border:2px solid rgba(255,255,255,.14);border-radius:24px}
+#brand{left:90px;top:50px;font-size:34px;letter-spacing:8px}
+#title{left:90px;top:170px;font-size:28px;letter-spacing:4px;color:#ffd37a}
+#clock{left:90px;top:215px;font-size:170px;font-weight:200}
+#date{left:90px;top:420px;font-size:48px}#lunar{left:90px;top:490px;font-size:36px;color:#ffd9a0}
+#count{right:90px;top:170px;width:780px;height:360px;padding:36px}
+#count h2{font-size:36px;color:#ffd9a0;font-weight:400}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:20px;margin:34px 0;text-align:center}
+.nums div{background:rgba(255,255,255,.08);border-radius:18px;padding:22px 0;font-size:24px}
+.nums b{display:block;font-size:80px;font-weight:300}
+#tet{font-size:26px}
+#weather{left:90px;top:590px;width:860px;height:130px;padding:42px;font-size:36px}
+#label{left:90px;top:760px;font-size:28px;letter-spacing:3px}
+#apps{left:90px;top:815px;width:1740px;display:grid;grid-template-columns:repeat(6,1fr);grid-gap:24px}
+.app{height:150px;padding:52px 20px;text-align:center;font-size:34px}
+.app.on{border-color:#fff;background:rgba(255,255,255,.22);transform:scale(1.07)}
+#msg{left:90px;top:1010px;font-size:26px;color:#ffd9a0}
+</style>
+</head>
+<body>
+<div class="abs" id="brand">✦ TV HOME</div>
+<div class="abs" id="title">XUÂN ĐINH MÙI 2027 · NĂM DÊ</div>
+<div class="abs" id="clock"></div>
+<div class="abs" id="date"></div>
+<div class="abs" id="lunar"></div>
+<div class="abs box" id="count">
+  <h2>Đếm ngược đến Tết Đinh Mùi</h2>
+  <div class="nums"><div><b id="d"></b>NGÀY</div><div><b id="h"></b>GIỜ</div><div><b id="m"></b>PHÚT</div><div><b id="s"></b>GIÂY</div></div>
+  <div id="tet">Mùng 1: Thứ Bảy, 06/02/2027</div>
+</div>
+<div class="abs box" id="weather">Đang tải thời tiết…</div>
+<div class="abs" id="label">ỨNG DỤNG</div>
+<div class="abs" id="apps"></div>
+<div class="abs" id="msg">Dùng phím ← → để chọn, OK để mở</div>
+<script>
+// ===== Chỉnh ở đây =====
+var CITY = {name:'TP. Hồ Chí Minh', lat:10.82, lon:106.63};
+var APPS = ['YouTube','Netflix','FPT Play','Trình duyệt','Spotify','Cài đặt'];
+
+// ===== Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) =====
+var PI = Math.PI, INT = Math.floor;
+function jdn(d,m,y){var a=INT((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
+  return d+INT((153*mm+2)/5)+365*yy+INT(yy/4)-INT(yy/100)+INT(yy/400)-32045;}
+function newMoon(k){var T=k/1236.85,T2=T*T,T3=T2*T,r=PI/180;
+  var J=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3+0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*r);
+  var M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3;
+  var P=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3;
+  var F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
+  var C=(0.1734-0.000393*T)*Math.sin(M*r)+0.0021*Math.sin(2*r*M)-0.4068*Math.sin(P*r)+0.0161*Math.sin(2*r*P)
+   -0.0004*Math.sin(3*r*P)+0.0104*Math.sin(2*r*F)-0.0051*Math.sin(r*(M+P))-0.0074*Math.sin(r*(M-P))
+   +0.0004*Math.sin(r*(2*F+M))-0.0004*Math.sin(r*(2*F-M))-0.0006*Math.sin(r*(2*F+P))
+   +0.0010*Math.sin(r*(2*F-P))+0.0005*Math.sin(r*(2*P+M));
+  var dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;
+  return INT(J+C-dt+0.5+7/24);}
+function sun(day){var T=(day-2451545.5-7/24)/36525,T2=T*T,r=PI/180;
+  var M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2;
+  var L=280.46645+36000.76983*T+0.0003032*T2;
+  var D=(1.914600-0.004817*T-0.000014*T2)*Math.sin(r*M)+(0.019993-0.000101*T)*Math.sin(2*r*M)+0.000290*Math.sin(3*r*M);
+  var x=(L+D)*r;x=x-PI*2*INT(x/(PI*2));return INT(x/PI*6);}
+function month11(y){var k=INT((jdn(31,12,y)-2415021)/29.530588853),n=newMoon(k);
+  if(sun(n)>=9)n=newMoon(k-1);return n;}
+function leapOffset(a){var k=INT((a-2415021.076998695)/29.530588853+0.5),i=1,last,arc=sun(newMoon(k+i));
+  do{last=arc;i++;arc=sun(newMoon(k+i));}while(arc!=last&&i<14);return i-1;}
+function lunar(d,m,y){var day=jdn(d,m,y),k=INT((day-2415021.076998695)/29.530588853),start=newMoon(k+1);
+  if(start>day)start=newMoon(k);
+  var a=month11(y),b=a,ly;
+  if(a>=start){ly=y;a=month11(y-1);}else{ly=y+1;b=month11(y+1);}
+  var diff=INT((start-a)/29),lm=diff+11,leap=false;
+  if(b-a>365){var off=leapOffset(a);if(diff>=off){lm=diff+10;leap=diff==off;}}
+  if(lm>12)lm-=12;if(lm>=11&&diff<4)ly--;
+  return {d:day-start+1,m:lm,y:ly,leap:leap};}
+
+// ===== Giao diện =====
+var CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+var CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+var THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+function $(id){return document.getElementById(id);}
+function p(n){return (n<10?'0':'')+n;}
+function tick(){
+  var n=new Date(),L=lunar(n.getDate(),n.getMonth()+1,n.getFullYear());
+  $('clock').textContent=p(n.getHours())+':'+p(n.getMinutes());
+  $('date').textContent=THU[n.getDay()]+', '+n.getDate()+' tháng '+(n.getMonth()+1)+', '+n.getFullYear();
+  $('lunar').textContent='Âm lịch: ngày '+L.d+' tháng '+L.m+(L.leap?' (nhuận)':'')+' năm '+CAN[(L.y+6)%10]+' '+CHI[(L.y+8)%12];
+  var s=Math.max(0,Math.floor((new Date('2027-02-06T00:00:00+07:00')-n)/1000));
+  $('d').textContent=Math.floor(s/86400);$('h').textContent=p(Math.floor(s/3600)%24);
+  $('m').textContent=p(Math.floor(s/60)%60);$('s').textContent=p(s%60);
+}
+function weather(){
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+CITY.lat+'&longitude='+CITY.lon+'&current_weather=true')
+  .then(function(r){return r.json();})
+  .then(function(j){$('weather').textContent=CITY.name+' · '+Math.round(j.current_weather.temperature)+'°C';})
+  .catch(function(){$('weather').textContent='Không tải được thời tiết';});
+}
+var cur=0;
+APPS.forEach(function(name){var e=document.createElement('div');e.className='box app';e.textContent=name;$('apps').appendChild(e);});
+function focusApp(i){cur=(i+APPS.length)%APPS.length;
+  [].forEach.call($('apps').children,function(e,j){e.className='box app'+(j==cur?' on':'');});}
+document.addEventListener('keydown',function(e){
+  if(e.keyCode==37)focusApp(cur-1);
+  if(e.keyCode==39)focusApp(cur+1);
+  if(e.keyCode==13)$('msg').textContent='Bản demo: chưa gắn lệnh mở '+APPS[cur];
+  if(e.keyCode==10009&&window.tizen)tizen.application.getCurrentApplication().exit();
+});
+function fit(){document.body.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')';}
+window.onresize=fit;fit();focusApp(0);tick();weather();
+setInterval(tick,1000);setInterval(weather,1800000);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "tv-home",
+  "version": "1.0.0",
+  "appName": "TV Home",
+  "description": "Man hinh gio, lich am, dem nguoc Tet",
+  "packageType": "app",
+  "appPath": "app/index.html",
+  "keys": []
+}
