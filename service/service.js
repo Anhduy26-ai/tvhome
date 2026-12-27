@@ -12,6 +12,7 @@ var APPS = {
   netflix: {name: /^netflix$/i, ids: ['3201907018807', '11101200001']},
   fpt:     {name: /fpt\s*play/i, ids: []},
   tv:      {name: null, ids: ['org.tizen.tv-viewer']},
+  mytv:    {name: /^my\s*tv/i, ids: []},
   tv360:   {name: /tv\s*360/i, ids: []},
   browser: {name: /^(internet|web ?browser|trình duyệt)$/i, ids: ['org.tizen.browser']},
   spotify: {name: /spotify/i, ids: ['3201606009684', 'rJeHak5zRg.Spotify']},
